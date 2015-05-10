@@ -12,7 +12,8 @@ In this implementation, miners have a dependency on a GemCreator type which is a
 
 # Builder Pattern
 
-The implementations is found in:
+The implementation is found in:
+
 **src/main/java/omc_design_patterns.design_patterns.creational.builder**
 
 ## What is it?
@@ -23,3 +24,28 @@ For example, say we have an Architect who wants to hire someone to build a house
 Now say we have RedBuilder and BlueBuilder. They meet the requirements of the Architect, as they work for the same company, but they have drastically different techniques of building houses. For example, the RedBuilder produces bed rooms that are red with individual thermostats in each room while the BlueBuilder produces bed rooms that are blue with refridgerators in each room. The resulting house will be _FUNDAMENTALLY DIFFERENT_ depending on the type of Builder used by the Architect. However if the Architect tells a Builder to build a house with a master bedroom, a bathroom, and a door then both Builders will successfully provide the Architect with these things. Moreover the Architect is aware of the Builder she is using and can ask the Builder to perform specific actions for her (e.g. After the house is built by the RedBuilder, the Architect can ask him to set all of the thermostats to 65 degrees Fahrenheit.)
 
 ## Nitty Gritty
+The implementation found in my code involves a battle between a wizard and two goblins. The wizard and goblins have a variety of attributes and methods that allows them to exchange blows/spells. There is a lot of "spice" in this implementation as I wanted the end result to be more engaging than just simply printing out some spells. The heart of the Builder pattern lies within the arcane_arts package where there are two main sub-packages: spells and spell builders. 
+
+The SpellBuilder interface defines a beginning of the incantation (i.e. usually where you would create the end object you are adding on to), a variety of spell casts, and an end incantation method (i.e. where the desired object is returned.) The two types of SpellBuilders produce different spells depending on the spell cast chain. The MinorSpellBuilder may produce MinorSpells (e.g. Meteor, Arcane Missile, SteamBlast, etc.) which have the unique property of having life leech (i.e. wizard regains health) when damaging an opponent. The MajorSpellBuilder may produce MajorSpells (e.g. AncientVolcano, TidalWave, ArcaneBarrage, etc.) which may have the unique property of a power level and damage over time. At run-time, when the wizard is fighting the goblins in a faux-gameloop, a random SpellBuilder is picked and the wizard casts a random chain of elements for the spell. If the wizard has a MinorSpellBuilder, then MinorSpells are chosen based off of boolean flags for the elements (e.g. fire == true && air == true, with others false is an ArcaneMissile). With a MajorSpellBuilder, the MajorSpells are chosen based off of the integer count of the casts for a particular element (e.g. casting water three times or more with no other element casts will result in a TidalWave spell.) Thus using the same interface, both builders produce spells with wildly different properties. Example code from WizardApprentice class:
+
+`@Override
+	public void hitEnemyWithSpell(Enemy enemy, SpellBuilder spellBuilder) {
+		if (spellBuilder.getSpellLevel() > 2) {
+			System.out
+					.println("Wizard is not high enough level to use these spells.");
+		}
+		Integer spellChain = rand.nextInt(8);
+		spellBuilder.beginIncantation();
+		for (int i = spellChain; i > 0; i--) {
+			chooseRandomElement(spellBuilder);
+		}
+
+		if (spellBuilder.getSpellLevel() == 1) {
+			LifeLeech lifeLeech = enemy
+					.hitByMinorSpell((MinorSpell) spellBuilder.endIncantation());
+			gainHealth(lifeLeech.getLifeLeech());
+
+		} else {
+			enemy.hitByMajorSpell((MajorSpell) spellBuilder.endIncantation());
+		}
+	}`
