@@ -26,23 +26,21 @@ Now say we have RedBuilder and BlueBuilder. They meet the requirements of the Ar
 ## Nitty Gritty
 The implementation found in my code involves a battle between a wizard and two goblins. The wizard and goblins have a variety of attributes and methods that allows them to exchange blows/spells. There is a lot of "spice" in this implementation as I wanted the end result to be more engaging than just simply printing out some spells. The heart of the Builder pattern lies within the arcane_arts package where there are two main sub-packages: spells and spell builders. 
 
-The SpellBuilder interface defines a beginning of the incantation (i.e. usually where you would create the end object you are adding on to), a variety of spell casts, and an end incantation method (i.e. where the desired object is returned.) The two types of SpellBuilders produce different spells depending on the spell cast chain. The MinorSpellBuilder may produce MinorSpells (e.g. Meteor, Arcane Missile, SteamBlast, etc.) which have the unique property of having life leech (i.e. wizard regains health) when damaging an opponent. The MajorSpellBuilder may produce MajorSpells (e.g. AncientVolcano, TidalWave, ArcaneBarrage, etc.) which may have the unique property of a power level and damage over time. At run-time, when the wizard is fighting the goblins in a faux-gameloop, a random SpellBuilder is picked and the wizard casts a random chain of elements for the spell. If the wizard has a MinorSpellBuilder, then MinorSpells are chosen based off of boolean flags for the elements (e.g. fire == true && air == true, with others false is an ArcaneMissile). With a MajorSpellBuilder, the MajorSpells are chosen based off of the integer count of the casts for a particular element (e.g. casting water three times or more with no other element casts will result in a TidalWave spell.) Thus using the same interface, both builders produce spells with wildly different properties. Example code from WizardApprentice class:`	public void hitEnemyWithSpell(Enemy enemy, SpellBuilder spellBuilder) {
-		if (spellBuilder.getSpellLevel() > 2) {
-			System.out
-					.println("Wizard is not high enough level to use these spells.");
-		}
-		Integer spellChain = rand.nextInt(8);
-		spellBuilder.beginIncantation();
-		for (int i = spellChain; i > 0; i--) {
-			chooseRandomElement(spellBuilder);
-		}
-
-		if (spellBuilder.getSpellLevel() == 1) {
-			LifeLeech lifeLeech = enemy
-					.hitByMinorSpell((MinorSpell) spellBuilder.endIncantation());
-			gainHealth(lifeLeech.getLifeLeech());
-
-		} else {
-			enemy.hitByMajorSpell((MajorSpell) spellBuilder.endIncantation());
-		}
-	}`
+The SpellBuilder interface defines a beginning of the incantation (i.e. usually where you would create the end object you are adding on to), a variety of spell casts, and an end incantation method (i.e. where the desired object is returned.) The two types of SpellBuilders produce different spells depending on the spell cast chain. The MinorSpellBuilder may produce MinorSpells (e.g. Meteor, Arcane Missile, SteamBlast, etc.) which have the unique property of having life leech (i.e. wizard regains health) when damaging an opponent. The MajorSpellBuilder may produce MajorSpells (e.g. AncientVolcano, TidalWave, ArcaneBarrage, etc.) which may have the unique property of a power level and damage over time. At run-time, when the wizard is fighting the goblins in a faux-gameloop, a random SpellBuilder is picked and the wizard casts a random chain of elements for the spell. If the wizard has a MinorSpellBuilder, then MinorSpells are chosen based off of boolean flags for the elements (e.g. fire == true && air == true, with others false is an ArcaneMissile). With a MajorSpellBuilder, the MajorSpells are chosen based off of the integer count of the casts for a particular element (e.g. casting water three times or more with no other element casts will result in a TidalWave spell.) Thus using the same interface, both builders produce spells with wildly different properties. Example code from WizardApprentice class:
+`public void hitEnemyWithSpell(Enemy enemy, SpellBuilder spellBuilder) {`
+		`if (spellBuilder.getSpellLevel() > 2) {`
+			`System.out.println("Wizard is not high enough level to use these spells.");`
+		`}`
+		`Integer spellChain = rand.nextInt(8);`
+		`spellBuilder.beginIncantation();`
+		`for (int i = spellChain; i > 0; i--) {
+			`chooseRandomElement(spellBuilder);`
+		`}`
+		`if (spellBuilder.getSpellLevel() == 1) {`
+			`LifeLeech lifeLeech = enemy`
+					`.hitByMinorSpell((MinorSpell) spellBuilder.endIncantation());`
+			`gainHealth(lifeLeech.getLifeLeech());`
+		`} else {`
+			`enemy.hitByMajorSpell((MajorSpell) spellBuilder.endIncantation());`
+		`}`
+	`}`
