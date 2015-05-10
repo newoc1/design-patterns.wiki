@@ -49,3 +49,4 @@ The SpellBuilder interface defines a beginning of the incantation (i.e. usually 
 		}
 	}
 ```
+This could be improved by separating the functionality of randomly making a spell and hitting the enemy, but I'm lazy :). Anyways we see that the regardless of the subtype of SpellBuilder the same operations are ultimately performed on it: `beginIncantation()`, `chooseRandomElement()`, and `endIncantation()`. Perhaps a better implementation would reverse the roles of an Enemy and a Spell, where the Spell subtype itself is directly modifying the enemy's attributes (e.g. `spellBuilder.endIncantation().hit(enemy)`) instead of being passed to a method belonging to the enemy (i.e. `enemy.getHitBySpell(SubtypeSpell)`.) Regardless, one can see how useful it is to have much of the implementation details of spell building nicely cut away by the interface that the wizard uses.
