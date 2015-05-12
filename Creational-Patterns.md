@@ -28,7 +28,8 @@ The implementation found in my code involves a battle between a wizard and two g
 
 The `SpellBuilder` interface defines a beginning of the incantation (i.e. usually where you would create the end object you are adding on to), a variety of spell casts, and an end incantation method (i.e. where the desired object is returned.) The two types of `SpellBuilder`s produce different spells depending on the spell cast chain. The `MinorSpellBuilder` may produce `MinorSpell`s (e.g. `Meteor`, `ArcaneMissile`, `SteamBlast`, etc.) which have the unique property of life leech (i.e. wizard regains health) when damaging an opponent. The `MajorSpellBuilder` may produce `MajorSpell`s (e.g. `AncientVolcano`, `TidalWave`, `ArcaneBarrage`, etc.) which may have the unique property of a power level and damage over time. At run-time, when the wizard is fighting the goblins in a faux-gameloop, a random `SpellBuilder` is picked and the wizard casts a random chain of elements for the spell. If the wizard has a `MinorSpellBuilder`, then `MinorSpell`s are chosen based off of boolean flags for the elements (e.g. fire == true && air == true, with others false, results in an `ArcaneMissile`). With a `MajorSpellBuilder`, the `MajorSpell`s are chosen based off of the integer count of the casts for a particular element (e.g. casting water three times or more, with no other element casts, will result in a `TidalWave` spell.) Thus using the same interface, both builders produce spells with wildly different properties. Example code from `WizardApprentice` class:
 ```
-	public void hitEnemyWithSpell(Enemy enemy, SpellBuilder spellBuilder) {
+	@Override
+	public <T extends SpellBuilder> T buildSpell(T spellBuilder) {
 		if (spellBuilder.getSpellLevel() > 2) {
 			System.out
 					.println("Wizard is not high enough level to use these spells.");
@@ -38,15 +39,27 @@ The `SpellBuilder` interface defines a beginning of the incantation (i.e. usuall
 		for (int i = spellChain; i > 0; i--) {
 			chooseRandomElement(spellBuilder);
 		}
+		return spellBuilder;
+	}
 
-		if (spellBuilder.getSpellLevel() == 1) {
-			LifeLeech lifeLeech = enemy
-					.hitByMinorSpell((MinorSpell) spellBuilder.endIncantation());
-			gainHealth(lifeLeech.getLifeLeech());
+	@Override
+	public void castSpells(Enemy enemy) {
+		Integer randInt = rand.nextInt(2);
+		if(randInt == 0){
 
-		} else {
-			enemy.hitByMajorSpell((MajorSpell) spellBuilder.endIncantation());
+			MinorSpellBuilder spellBuilder = buildSpell(new MinorSpellBuilder());
+			spellBuilder.castMinorSpell(this).hit(enemy);
 		}
+		else{
+			MajorSpellBuilder spellBuilder = buildSpell(new MajorSpellBuilder());
+			spellBuilder.castMajorSpell().hit(enemy);
+		}
+		
 	}
 ```
-This could be improved by separating the functionality of randomly making a spell and hitting the enemy, but I'm lazy :). Anyways we see that the regardless of the subtype of `SpellBuilder` the same operations are ultimately performed on it: `beginIncantation()`, `chooseRandomElement()`, and `endIncantation()`. `chooseRandomElement()` randomly calls an element cast using the `SpellBuilder` interface (e.g. `castFire()`). Perhaps a better implementation would reverse the roles of an Enemy and a Spell, where the Spell subtype itself is directly modifying the enemy's attributes (e.g. `spellBuilder.endIncantation().hit(enemy)`) instead of being passed to a method belonging to the enemy (i.e. `enemy.getHitBySpell(SubtypeSpell)`.) Regardless, one can see how the builder pattern is used to abstract out the resulting implementation of the desired object (mostly anyway) as well as its construction details.
+We see that buildSpell() may be called with both the `MajorSpellBuilder` and the `MinorSpellBuilder`. Regardless of the type of `SpellBuilder` we return a hydrated subtype of `SpellBuilder`. The method does not _care_ how the `SpellBuilder` operates, it just wants it to perform the operations we specify in `buildSpell()`. After calling `buildSpell()`, we can call methods specific to that `SpellBuilder` as seen with `castMinorSpell(this)` and `castMajorSpell(this)` where `this` is the calling Wizard. Finally, we do have a common super type of `Spell` that declares a method called `hit(Enemy enemy)` which we see is called in both cases. However the implementations of the hit methods are very different and it is certainly okay to define different methods for different types of spells. Perhaps there may be a `HealingSpellBuilder` where we replace
+`spellBuilder.castMinorSpell(this).hit(enemy);`
+with
+`spellBuilder.castHealingSpell(this).heal();`.
+
+Regardless, one can see how the builder pattern is used to create a common process for constructing `Spells` while delegating the details of construction to Builder classes.
