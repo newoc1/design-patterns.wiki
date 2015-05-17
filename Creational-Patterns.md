@@ -63,3 +63,13 @@ with
 `spellBuilder.castHealingSpell(this).heal();`.
 
 Regardless, one can see how the builder pattern is used to create a common process for constructing `Spells` while delegating the details of construction to Builder classes.
+
+
+
+# Factory
+
+The implementation is found in:
+
+**src/main/java/omc_design_patterns.design_patterns.creational.factory**
+
+## What is it?
