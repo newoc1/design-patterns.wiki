@@ -7,8 +7,13 @@ The implementation is found in:
 ## What is it?
 The Abstract Factory creational pattern defines an interface, X, for a family of factories. This abstraction allows a client to rely on a set of methods that are implemented by concrete factories of the type X without requiring  knowledge of the underlying concretion of the object or factory.
 
-## NittyGritty
+## Nitty Gritty
 In this implementation, miners have a dependency on a GemCreator type which is an interface for factories that produce RedGem and BlueGem types. Two types of concrete factories exist: MinorGemCreator and MajorGemCreator. These two GemCreator subtypes have different implementations which produce gems of the types RedGem and BlueGem. In the MineRun entry-point class, various miners are configured with different implementations of the GemCreator factory and find different collections of Red or Blue gems depending on their configured GemCreator.
+
+
+
+
+
 
 # Builder Pattern
 
@@ -66,6 +71,9 @@ Regardless, one can see how the builder pattern is used to create a common proce
 
 
 
+
+
+
 # Factory
 
 The implementation is found in:
@@ -73,3 +81,74 @@ The implementation is found in:
 **src/main/java/omc_design_patterns.design_patterns.creational.factory**
 
 ## What is it?
+The Factory creational pattern localizes complex configuration of subtypes of a common type. A Factory's subclasses or the factory itself return various subclasses of a common class/interface. 
+
+## Nitty Gritty
+In the "ships" package a `Ship` interface is defined as well as an `AbstractShip` class and a few concrete subclasses (e.g. `CapitalShip`). Each ship has a hull rating, shield rating, an arsenal of weapons, and sometimes unique traits. 
+
+In the "ship_weapons" package a `ShipWeapon` abstract class is defined as well as subclass weapons: Laser, Minigun, MissileLauncher, and Railgun. Each weapon has a damage rating, name, and an energy cost.
+
+The "ship_factories" package contains the implementation of the Factory pattern. Most java Factory patterns you see on the web tend to be _parameterized_ factory implementations. My version of the factory pattern is the _subclass_ factory. This means all of the subclasses have a common `createShip()` method which will create an object of the type `Ship`. I used generics to specify the sub-types in each sub-factory so that a client does not need to cast as long as they expect the right type from the factory. Regardless, if the client expects a `Ship` object from a factory then every single factory will fulfill that contract.
+
+Let's take `CorvetteFactory` as an example.
+```
+public class CorvetteFactory implements ShipCreator<Corvette>{
+
+	@Override
+	public Corvette createShip() {
+		Corvette corvette = new Corvette();
+		corvette.setHull(250);
+		corvette.setShields(1000);
+		corvette.setEnergyReservoir(750);
+		//outfit with weapons
+		List<ShipWeapon> corvetteWeapons = new LinkedList<>();
+		corvetteWeapons.add(new Laser("Vaporizer XII", 60, 50));
+		corvette.setShipWeapons(corvetteWeapons);
+		return corvette;
+	}
+}
+```
+`CorvetteFactory` implements the `ShipCreator` interface with the upper bounded type parameter `<T extends Ship` set to `Corvette`. We see that a `Corvette` is instantiated and configured with relevant parameters, some of which need to be configured themselves (e.g. `Laser` is instantiated in a specific way for `Corvette`s.) This allows for a more flexible design as we can create subclasses or siblings of `CorvetteFactory` such as `MalcolmSoloCorvetteFactory` which could give the `Corvette`s returned from the `createShip()` method new properties. For example:
+```
+public class MalcolmSoloCorvetteFactory implements ShipCreator<Corvette>{
+
+	@Override
+	public Corvette createShip() {
+		Corvette corvette = new FireflyFalcon();
+		corvette.setHull(500);
+		corvette.setShields(1500);
+		corvette.setEnergyReservoir(1750);
+		//outfit with weapons
+		List<ShipWeapon> corvetteWeapons = new LinkedList<>();
+		corvetteWeapons.add(new Laser("Vaporizer XII", 60, 50));
+		corvetteWeapons.add(new Minigun("ShredStalker", 80, 60));
+		corvette.setShipWeapons(corvetteWeapons);
+                //outfit with plasma boosters
+                corvette.setPlasmaBoosters(new PlasmaBoosters());
+		return corvette;
+	}
+}
+```
+
+Let's look at the main method (i.e. client) that uses these factories.
+```
+		//Team 1
+		List<Ship> team1 = new ArrayList<>();
+		//Team2
+		List<Ship> team2 = new ArrayList<>();
+		List<List<Ship>> teams = new ArrayList<>();
+		teams.add(team1);
+		teams.add(team2);
+		for(List<Ship> team:teams){
+			team.add(Shipyard.capitalShipFactory.createShip());
+			for(int i = 0; i <10; i ++){
+				team.add(Shipyard.frigateFactory.createShip());
+				team.add(Shipyard.corvetteFactory.createShip());
+				if( i % 2 == 0){
+					team.add(Shipyard.cruiserFactory.createShip());
+					team.add(Shipyard.destroyerFactory.createShip());
+				}
+			}
+		}
+```
+The teams are comprised of `Ship`s. The client doesn't _need_ to maintain a list of `Ship` sub-types and their configurations. Instead the client is left with a convenient api for constructing these objects and using them at will. The factories hide the configuration of the objects they're creating and allow the client to use them based on the interface. 
