@@ -108,7 +108,7 @@ public class CorvetteFactory implements ShipCreator<Corvette>{
 	}
 }
 ```
-`CorvetteFactory` implements the `ShipCreator` interface with the upper bounded type parameter `<T extends Ship` set to `Corvette`. We see that a `Corvette` is instantiated and configured with relevant parameters, some of which need to be configured themselves (e.g. `Laser` is instantiated in a specific way for `Corvette`s.) This allows for a more flexible design as we can create subclasses or siblings of `CorvetteFactory` such as `MalcolmSoloCorvetteFactory` which could give the `Corvette`s returned from the `createShip()` method new properties. For example:
+`CorvetteFactory` implements the `ShipCreator` interface with the upper bounded type parameter `<T extends Ship>` set to `Corvette`. We see that a `Corvette` is instantiated and configured with relevant parameters, some of which need to be configured themselves (e.g. `Laser` is instantiated in a specific way for `Corvette`s.) This allows for a more flexible design as we can create subclasses or siblings of `CorvetteFactory` such as `MalcolmSoloCorvetteFactory` which could give the `Corvette`s returned from the `createShip()` method new properties. For example:
 ```
 public class MalcolmSoloCorvetteFactory implements ShipCreator<Corvette>{
 
