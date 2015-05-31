@@ -170,3 +170,27 @@ This implementation persists data that is input at runtime by the client and tak
 Overall this implementation was fairly simple outside of the command line interface. I know this implementation could be cleaned up quite a bit in terms of exception handling and modularization. However it does demonstrate the basic idea of the prototype pattern which is to write classes that vary by functions and properties without the need for a set of hardcoded types and corresponding factories for those types (as seen in the Factory implementation with the `Ship` types and corresponding factories.) In effect it is runtime inheritance. A class is extended with extra functionality.
 
 In my example we have an Eteri type with a list of EteriAttributes. These attributes declare a name, power level, and a list of Eteri that the EteriAttribute makes the current Eteri compatible with. The forging process requires the creation of a new EteriAttribute and the cloning of an Eteri. When the Eteri is cloned, all of its properties are cloned as well. The new EteriAttribute is then added on to the new Eteri and it is given a new name. In this way each Eteri and its children can branch off into an infinite number of new Eteri with brand new attributes without ever touching the source code. It would be interesting to find a way to create new Eteri "methods" based off of some aggregate of the input data (i.e. user inputs "hit", "enemy", "fire" for an EteriAttribute creates a fire damage attack. User inputs "imbue", "weapon", "fire" allows the Eteri to imbue a character's weapon with fire.
+
+# Singleton
+
+The implementation is found in:
+
+**src/main/java/omc_design_patterns.design_patterns.creational.singleton**
+
+## What is it?
+A class that defines a static way to get a single globally shared instance of the class. 
+
+## NittyGritty
+### Foreword
+**Not a big fan of Singletons and this implementation shows why. If a system starts to get remotely complex, you should consider using different patterns.**
+
+This example involves a rambunctious group of gremlins and a solemn gatekeeper of the legendary Pizza Heaven. The `Gatekeeper` is an enumerated type (with only INSTANCE as a type) with a few methods defined. The Gatekeeper acts as the Singleton, but note that the "extendability" proviso in the GOF book is not possible with enums. The Gatekeeper has a reference to a `Gate` object which is opened and closed depending on whether a gremlin is currently eating pizza. The `Gatekeeper` also keeps reference to a a `Stack` of gremlins so he may keep track of which gremlins have already gone through to Pizza Heaven.
+
+In general, the main thread here involves Gremlins trying to get into Pizza Heaven, but finding that Pizza Heaven is already occupied and so they must wait. The `Gatekeeper` controls the `Gate` and thus defines the single entry point into Pizza Heaven. 
+
+## On a more serious note.
+So is the Singleton pattern useful here? Couldn't we just have multiple `Gatekeeper`s? 
+
+Honestly, we don't need the Singleton pattern here and in general Singletons are a code smell. It is hard to tell when to use a Singleton pattern as they are most often useful when you see something in an existing system that is used ubiquitously but is instantiated often and operates on top of your system rather as part of it. The most common example being a Logging function since they don't affect logic at all. Often times people will get carried away with the idea that something must be unique and global (like in this example) and thus immediately turn to the Singleton pattern because it is simple to implement.
+
+
