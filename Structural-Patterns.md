@@ -1,4 +1,7 @@
 # Adapter
+The implementation is found in:
+
+src/main/java/omc_design_patterns.design_patterns.structural.adapter
 
 ## What is it?
 The adapter structural pattern provides a way for a target interface to provide support for external interfaces that do not match the domain interface.
