@@ -3,4 +3,25 @@
 ## What is it?
 The adapter structural pattern provides a way for a target interface to provide support for external interfaces that do not match the domain interface.
 
-##
+## Nitty Gritty
+This implementation has a man going to the store to eat all the pastries they have. The store `BigMart` provides a method for obtaining a `Pastry` in the `LinkedList`. One `Pastry` implementation is `Croissant` which has an `eatPastry` method which returns the health that is restored. One may treat `Cake` and `Chocolate Cake` as some external interface.
+
+The `CakeAdapter` implements the `Pastry` interface and has a reference to an instance of `Cake` via its constructor. The `CakeAdapter` overrides the `eatPastry` method and has a small amount of logic that allows the cake to be eaten and return the hp that is restored.
+
+```
+public class CakeAdapter implements Pastry{
+	private Cake cake;
+	public CakeAdapter(Cake cake){
+		this.cake = cake;
+	}
+	@Override
+	public int eatPastry() {
+		int healthRestored = 0;
+		if(cake.eatCake()){
+			healthRestored = cake.getHealthRestore();
+		}
+		return healthRestored;
+	}
+}
+```
+In this way, the client can still use the same interface for eating pastries.
