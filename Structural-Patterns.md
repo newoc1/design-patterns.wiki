@@ -36,7 +36,7 @@ The implementation is found in:
 src/main/java/omc_design_patterns.design_patterns.structural.bridge
 
 ## What is it?
-The bridge pattern separates an interface hierarchy from the implementation hierarchy, but gives the client a way to access a variety of interdependent implementations with common abstraction. The common abstraction acts like a _bridge_ to unique implementation hierarchies. A common example is the link between a `TV` supertype and a `Remote` supertype via an abstraction that describes the relationship between a `TV` and a `Remote`. There can be many types of `TVs` and `Remotes`, but they will always provide the functionality specified in the bridge abstraction.
+The bridge pattern separates an interface hierarchy from the implementation hierarchy, but gives the client a way to access a variety of interdependent implementations with common abstraction. The common abstraction acts like a _bridge_ to unique implementation hierarchies. A common example is the link between a `TV` supertype and a `Remote` supertype via an abstraction that describes the relationship between a `TV` and a `Remote` (e.g. `pressPower(Remote remote)` located in `AbstractTV`). There can be many types of `TVs` and `Remotes`, but they will always provide the functionality specified in the bridge abstraction.
 
 ## NG
 In this implementation there are travelers who wish to go to some destination but require a navigator to do so, as only navigators know how to get to the specific `Location`s that the `Traveler` wishes to go to.
