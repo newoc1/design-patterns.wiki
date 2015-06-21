@@ -46,3 +46,77 @@ The `AbstractNavigator` class stores a `Vehicle` reference, an abstract `guideTr
 For example, lets say that our travelers are unhappy with the `Galley` conditions and instead invest in our company given we provide `ShipNavigators` a new ship type.
 So we implement `Steamship` which implements the interface, `Vehicle`, and has unique characteristics that allow the ship to travel faster and more reliably in all weather. However, we must train new `ShipNavigators` by also implementing an interface called `SteamshipOperator`. The changes do not propagate very far as the client only uses the relationship as defined in the abstraction `AbstractNavigator`. The subclasses are free to implement whatever functionality they need to accomplish the main task of moving a `Traveler` from point A to point B.
 
+# Adapter
+The implementation is found in:
+
+src/main/java/omc_design_patterns.design_patterns.structural.composite
+
+## What is it?
+The composite pattern defines an interface for classes and compositions of those classes. The same method that is called on a class is called on the composition of classes. The composition of classes simply calls the same method on its leaf or composition class children. More simply, you create methods that can be called universally between leaf classes and compositions (e.g. call draw() on a triangle object composed of line objects that also implement the draw() function).
+
+## NG
+An `AbstractSlime` class is defined with abstract methods for `add`, `remove`, `split`, and `devour`. A class called `SlimeGroup` stores a list of `AbstractSlime` objects and implements the aforementioned methods. An example of a leaf class would be `RedSlime` which implements the `AbstractSlime` methods or provides a null or default implementation for one of the inherited methods that don't apply (e.g. getSlimes() returns null since it is a leaf). So what's the point? Let's look at some implementation in `SlimeGroup`.
+
+```
+	@Override
+	public void devour(AbstractSlime slime) {
+			for (AbstractSlime mySlime : slimes) {
+				mySlime.devour(slime);
+			}
+	}
+```
+This simply calls the same method, but implemented in one of the other subclasses of `AbstractSlime` which may indeed be another instance of `SlimeGroup`. Let's look at `GreenSlime`'s implementation.
+
+```
+	@Override
+	public void devour(AbstractSlime slime) {
+		if (slime.getSlimes() == null) {
+			if (slime instanceof GreenSlime) {
+				System.out.println("GreenSlime was able to devour GreenSlime.");
+				size++;
+				slime.getParent().remove(slime);
+			}
+		}
+		else{
+			for(AbstractSlime theirSlime: slime.getSlimes()){
+				devour(theirSlime);
+			}
+		}
+	}
+```
+As you see, it implements the same method defined in `AbstractSlime`. The first conditional checks if the slime being devoured is a composite or leaf. If it is a leaf and an instanceof `GreenSlime` (i.e. our `GreenSlime` can absorb it), then we increment our size variable and detach the slime from its parent. 
+
+This implementation may look complex, but as client using it at a high level it is dead simple.
+```
+		SlimeGroup group1 = new SlimeGroup();
+		AbstractSlime blue1 = new BlueSlime();
+		AbstractSlime red1 = new RedSlime();
+		AbstractSlime green1 = new GreenSlime();
+		group1.add(blue1);
+		group1.add(red1);
+		group1.add(green1);
+		
+		System.out.println("group1 has : "+group1.getSlimes().size());
+
+		SlimeGroup group2 = new SlimeGroup();
+		AbstractSlime blue2 = new BlueSlime();
+		AbstractSlime red2 = new RedSlime();
+		AbstractSlime green2 = new GreenSlime();
+		group2.add(blue2);
+		group2.add(red2);
+		group2.add(green2);
+		
+		group1.add(group2);
+		System.out.println("group1 has : "+group1.getSlimes().size());
+
+		SlimeGroup group3 = new SlimeGroup();
+		AbstractSlime blue3 = new BlueSlime();
+		AbstractSlime red3 = new RedSlime();
+		AbstractSlime green3 = new GreenSlime();
+		group3.add(blue3);
+		group3.add(red3);
+		group3.add(green3);
+		
+		group1.devour(group3);
+```
+We can rely on our compositional structure to handle the logic appropriately no matter how many composites or leaves we add. This is neat because we can add new behaviors based on composite data as long as we adhere to the same interface. For example, we could add another subtype called `PurpleSlime` which can be split into a `RedSlime` and a `BlueSlime`, but has a unique implementation of `devour(AbstractSlime)` which can devour either `RedSlime` or `BlueSlime`. 
