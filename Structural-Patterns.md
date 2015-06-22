@@ -46,7 +46,7 @@ The `AbstractNavigator` class stores a `Vehicle` reference, an abstract `guideTr
 For example, lets say that our travelers are unhappy with the `Galley` conditions and instead invest in our company given we provide `ShipNavigators` a new ship type.
 So we implement `Steamship` which implements the interface, `Vehicle`, and has unique characteristics that allow the ship to travel faster and more reliably in all weather. However, we must train new `ShipNavigators` by also implementing an interface called `SteamshipOperator`. The changes do not propagate very far as the client only uses the relationship as defined in the abstraction `AbstractNavigator`. The subclasses are free to implement whatever functionality they need to accomplish the main task of moving a `Traveler` from point A to point B.
 
-# Adapter
+# Composite
 The implementation is found in:
 
 src/main/java/omc_design_patterns.design_patterns.structural.composite
