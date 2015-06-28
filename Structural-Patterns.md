@@ -179,7 +179,12 @@ public class SpikeEvolution implements Alien {
 	}
 ...
 ```
-Also deceptively simple. It implements `Alien` so it may be passed to other decorators and it implements some of the untouched methods by calling the same method in its own `Alien` field reference. In the constructor we see that it sets up the reference to the previously underevolved `Alien` and also adds a `spikeAttackPower` field. The attack method implementation is the decorator part as it essentially increases the attack power of the alien. In a game or some such we might take the time to implement a long range attack versus its normal short range attack.
+Also deceptively simple. It implements `Alien` which means three things:
+One, it may be decorated with more functionality. 
+Two, it implements some `Alien` methods by calling the same method on its `Alien` field reference. 
+Three, additional functionality (normally) needs to be called from the implementation of `Alien` methods
+
+In the constructor we see that it sets up the reference to the undecorated `Alien` and also adds a `spikeAttackPower` field. The attack method implementation, the part that is decorated, increases the attack power of the alien. In a game or some such we might take the time to implement a long range attack versus its normal short range attack.
 
 I used a factory, `AlienEvolutionChamber`, to store these evolutions and their configurations.
 ```
@@ -201,4 +206,4 @@ evolvedAlien = chamber.noxiousGasEvolution(evolvedAlien);
 evolvedAlien = chamber.spikeEvolution(evolvedAlien);
 ```
 
-The decorator pattern seems pretty powerful, but it also seems like it could be hard to maintain and debug if it contains a lot of complex logic, isn't organized, and/or isn't well documented. For example, in my first commit I forgot make a decorator class' `run()` method call `alien.run()` and instead made it call `alien.defend()`.
+The decorator pattern seems pretty powerful, but it also seems like it could be hard to maintain and debug if it contains a lot of complex logic, isn't organized, and/or isn't well documented. For example, in my first commit I forgot to make a decorator class' `run()` method call `alien.run()` and instead accidentally made it call `alien.defend()`.
