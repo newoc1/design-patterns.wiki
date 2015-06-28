@@ -120,3 +120,85 @@ This implementation may look complex, but as client using it at a high level it 
 		group1.devour(group3);
 ```
 We can rely on our compositional structure to handle the logic appropriately no matter how many composites or leaves we add. This is neat because we can add new behaviors based on composite data as long as we adhere to the same interface. For example, we could add another subtype called `PurpleSlime` which can be split into a `RedSlime` and a `BlueSlime`, but has a unique implementation of `devour(AbstractSlime)` which can devour either `RedSlime` or `BlueSlime`. 
+
+# Decorator
+The implementation is found in:
+
+src/main/java/omc_design_patterns.design_patterns.structural.decorator
+
+## What is it?
+Add new functionality to classes without the verbosity of multiple subclasses for each combination. Boils down to giving a decorator class a reference to the component class while forcing the decorator class to implement the same interface as the component class. The decorator class, being the same type of the component, can be passed to other decorators and thus add new functionality. More often than not a method in a decorator class will call the same method defined in the component it references and then perform some action after the call in the component completes.
+
+## NG
+This implementation has space marines Jeb and Bob fighting aliens in a corridor. One of the aliens spent some time in the `AlienEvolutionChamber` (i.e. factory for decoration) and has evolved (i.e. decorated itself) to produce noxious gas when it is defending or running and to shoot spikes when it attacks. The other alien is a simple grunt without these evolutionary traits.
+
+Let's look at `AlienImpl` which implements `Alien`.
+```
+public class AlienImpl implements Alien {
+	private int health;
+	private int attackPower;
+
+	public AlienImpl(int health, int attackPower) {
+		this.health = health;
+		this.attackPower = attackPower;
+	}
+
+	@Override
+	public void attack(SpaceMarine spaceMarine) {
+		System.out.println("Clawed space marine for: " + attackPower
+				+ " damage.");
+		spaceMarine.handleDamage(attackPower);
+	}
+
+	@Override
+	public void defend() {
+		System.out.println("Alien took defensive stance.");
+
+	}
+...
+```
+Pretty simple. It implements an interface with some methods. It has a constructor which takes some int fields. 
+Let's look at a decorator class `SpikeEvolution`.
+```
+public class SpikeEvolution implements Alien {
+	private Alien alien;
+	private int spikeAttackPower;
+	public SpikeEvolution(Alien alien, int spikeAttackPower){
+		this.alien = alien;
+		this.spikeAttackPower = spikeAttackPower;
+	}
+	@Override
+	public void attack(SpaceMarine spaceMarine) {
+		System.out.println("Alien shot spikes at the marine for: "+spikeAttackPower+" damage");
+		spaceMarine.handleDamage(spikeAttackPower);	
+	}
+
+	@Override
+	public void defend() {
+		alien.defend();
+	}
+...
+```
+Also deceptively simple. It implements `Alien` so it may be passed to other decorators and it implements some of the untouched methods by calling the same method in its own `Alien` field reference. In the constructor we see that it sets up the reference to the previously underevolved `Alien` and also adds a `spikeAttackPower` field. The attack method implementation is the decorator part as it essentially increases the attack power of the alien. In a game or some such we might take the time to implement a long range attack versus its normal short range attack.
+
+I used a factory, `AlienEvolutionChamber`, to store these evolutions and their configurations.
+```
+...
+public Alien noxiousGasEvolution(Alien alien){
+	return new NoxiousGasEvolution(alien, 15);
+}
+	
+public Alien spikeEvolution(Alien alien){
+	return new SpikeEvolution(alien, 15);
+}
+...
+```
+
+And called in `main` like this:
+```
+Alien evolvedAlien = new AlienImpl(120, 10);
+evolvedAlien = chamber.noxiousGasEvolution(evolvedAlien);
+evolvedAlien = chamber.spikeEvolution(evolvedAlien);
+```
+
+The decorator pattern seems pretty powerful, but it also seems like it could be hard to maintain and debug if it contains a lot of complex logic, isn't organized, and/or isn't well documented. For example, in my first commit I forgot make a decorator class' `run()` method call `alien.run()` and instead made it call `alien.defend()`.
