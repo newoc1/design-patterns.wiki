@@ -127,7 +127,7 @@ The implementation is found in:
 src/main/java/omc_design_patterns.design_patterns.structural.decorator
 
 ## What is it?
-Add new functionality to classes without the verbosity of multiple subclasses for each combination. Boils down to giving a decorator class a reference to the component class while forcing the decorator class to implement the same interface as the component class. The decorator class, being the same type of the component, can be passed to other decorators and thus add new functionality. More often than not a method in a decorator class will call the same method defined in the component it references and then perform some action after the call in the component completes.
+Add new functionality to classes without the verbosity of multiple subclasses for each combination. Boils down to giving a decorator class a reference to the component class while forcing the decorator class to implement the same interface as the component class. The decorator class, being the same type of the component, can be passed to other decorators and thus add new functionality. More often than not a method in a decorator class will call the same method on the component it references (i.e. `alien.defend()`) and then perform some action after the call in the component completes (i.e. `alien.gasCloud()`).
 
 ## NG
 This implementation has space marines Jeb and Bob fighting aliens in a corridor. One of the aliens spent some time in the `AlienEvolutionChamber` (i.e. factory for decoration) and has evolved (i.e. decorated itself) to produce noxious gas when it is defending or running and to shoot spikes when it attacks. The other alien is a simple grunt without these evolutionary traits.
