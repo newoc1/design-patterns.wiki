@@ -207,3 +207,40 @@ evolvedAlien = chamber.spikeEvolution(evolvedAlien);
 ```
 
 The decorator pattern seems pretty powerful, but it also seems like it could be hard to maintain and debug if it contains a lot of complex logic, isn't organized, and/or isn't well documented. For example, in my first commit I forgot to make a decorator class' `run()` method call `alien.run()` and instead accidentally made it call `alien.defend()`.
+
+# Facade
+The implementation is found in:
+
+src/main/java/omc_design_patterns.design_patterns.structural.facade
+
+## What is it?
+The facade structural pattern decouples a client from subsystems via an intermediary object. The intermediary object implements methods which hide details of implementation from a client via high level functions that use subsystems. On the other hand the intermediary object does NOT hide the subsystems in case the client wishes to use the subsystems directly.
+
+##NG
+This implementation has a `Customer` ordering a `Sandwich` from a `SandwichShop` via the menu aka `SandwichShopFacade`. There are many facets to the `SandwichShop`. 
+
+Ingredients are procured from scratch via roles: `Butcher`, `Baker`, `Gardener`, `Fromager`.
+
+The chef uses these ingredients to cook things such as meatballs: `SousChef`
+
+The `Assembler` uses all of the ingredients (cooked or not ) to make sandwiches.
+
+`SandwichShopFacade` hides these details from `Customer` by providing methods of obtaining common sandwiches like `VeggieSandwich`. Here is an example:
+```
+	public Sandwich orderVeggieSandwich(){
+		fromager.makePepperJack();
+		PepperJack pepperJack = fromager.getPepperJackStock().remove(0);
+		gardener.pickLettuce();
+		gardener.pickTomatoes();
+		gardener.pickOlives();
+		Lettuce lettuce = gardener.getLettuceStock().remove(0);
+		Tomato tomato = gardener.getTomatoStock().remove(0);
+		Olive olive = gardener.getOliveStock().remove(0);
+		baker.bakeWholeWheatBread();
+		WholeWheat bread = baker.getWholeWheatStock().remove(0);
+		return assembler.makeVeggieSandwich(tomato, olive, lettuce, pepperJack,bread);
+	}
+```
+In a more sophisticated system there may be database calls, processing, rest api calls, etc. The message is clear, the `Customer` doesn't have to know the details of each subsystem in order to obtain a `Sandwich`. However a facade implementation will also include ways to retrieve these subsystems for client use. In pure Java, this is just providing getters for the private fields in `SandwichShopFacade`. In order to support this concept more fully a `Sandwich` builder would likely need to be created and some of the plain factory methods we see would have to be refactored to use the `SandwichBuilder` instead.
+
+Overall the concept of a Facade is fairly simple. Beginner programmers have probably already implemented something very close to a Facade after learning about encapsulation. Nevertheless, it is good to have common nomenclature for a common thing.
