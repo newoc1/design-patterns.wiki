@@ -244,3 +244,88 @@ The `Assembler` uses all of the ingredients (cooked or not ) to make sandwiches.
 In a more sophisticated system there may be database calls, processing, rest api calls, etc. The message is clear, the `Customer` doesn't have to know the details of each subsystem in order to obtain a `Sandwich`. However a facade implementation will also include ways to retrieve these subsystems for client use. In pure Java, this is just providing getters for the private fields in `SandwichShopFacade`. In order to support this concept more fully a `Sandwich` builder would likely need to be created and some of the plain factory methods we see would have to be refactored to use the `SandwichBuilder` instead.
 
 Overall the concept of a Facade is fairly simple. Beginner programmers have probably already implemented something very close to a Facade after learning about encapsulation. Nevertheless, it is good to have common nomenclature for a common thing.
+
+# Flyweight
+The implementation is found in:
+
+src/main/java/omc_design_patterns.design_patterns.structural.flyweight
+
+## What is it?
+The flyweight structural pattern separates context sensitive state from context insensitive state via shared pool of singletons. This saves storage costs as large and common data is stored once and referenced by context sensitive objects instead of each context sensitive object storing the data redundantly.
+
+## NG
+This implementation is a basic realization of tiling in a graphics/game context.
+
+We start with `Texture` which has a dummy implementation.
+```
+public class Texture {
+	private File file;
+	private int width;
+	private int height;
+	public Texture(File file){
+		this.file = file;
+	}
+...
+```
+The idea is that `Texture` requires a reference to a .jpeg or .png in order to load the graphic in memory. File I/O is expensive so we would like to do this as little as possible (i.e. Don't want to read a file on every `new` call). This is one of the primary usecases for using the flyweight pattern.
+
+Next we have `EnvironmentBlock` which is immutable.
+```
+public abstract class EnvironmentBlock {
+	protected int movementSpeedModifier;
+	protected int visibilityModifier;
+	protected EnvironmentType environmentType;
+	protected Texture texture;
+	public EnvironmentBlock(int movementSpeedModifier, int visibilityModifier, Texture texture){
+		this.movementSpeedModifier = movementSpeedModifier;
+		this.visibilityModifier = visibilityModifier;
+		this.texture = texture;
+	}
+...
+```
+An object of this type will store some common information as well as a reference to the appropriate texture for rendering. We now have another usecase for using the flyweight pattern: storing extra immutable information.
+
+We have several instantiable subtypes. One example is:
+```
+
+	protected Snow(int movementSpeedModifier, int visibilityModifier,
+			Texture texture) {
+		super(movementSpeedModifier, visibilityModifier, texture);
+		this.environmentType = EnvironmentType.SNOW;
+	}
+
+}
+```
+We also have a factory for managing all of this state in a persistent manner.
+`persistentEnvironmentMap.put(EnvironmentType.SNOW, new Snow(-2, -2, snowTexture));`
+We retrieve the singleton via a getter with a key:
+```
+	public EnvironmentBlock getEnvironmentBlock(EnvironmentType type){
+		return persistentEnvironmentMap.get(type);
+	}
+```
+Finally we have a `Tile` class that stores context insensitive data, `EnvironmentBlock` as well as context sensitive data (i.e. position in the game world x and y).
+```
+public class Tile {
+	private int x;
+	private int y;
+	private EnvironmentBlock environmentBlock;
+...
+`
+Thus for rendering a randomly generated environment the only new information we have to store are the x and y coordinates as well as the pointer to the environment block. An example of a heavyweight application where the flyweight is useful is:
+```
+	public static void main(String[] args) {
+		
+		EnvironmentBlockFactory environmentBlockFactory = new EnvironmentBlockFactory();
+		environmentBlockFactory.createEnvironmentBlocks();
+		List<Tile> tiles = new ArrayList<>();
+		Random random = new Random();
+		for(int i = 0 ; i < 100000; i++){
+			tiles.add(new Tile(random.nextInt(10000), random.nextInt(10000),environmentBlockFactory.getEnvironmentBlock(EnvironmentType.BRUSH)));
+		}
+		
+		for(int i = 0 ; i < 100000; i++){
+			tiles.add(new Tile(random.nextInt(10000), random.nextInt(10000),environmentBlockFactory.getEnvironmentBlock(EnvironmentType.DESERT)));
+		}
+```
+Where we see that used memory could add up very quickly if we weren't using extrinsic state.
