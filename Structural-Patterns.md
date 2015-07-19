@@ -311,7 +311,7 @@ public class Tile {
 	private int y;
 	private EnvironmentBlock environmentBlock;
 ...
-`
+```
 Thus for rendering a randomly generated environment the only new information we have to store are the x and y coordinates as well as the pointer to the environment block. An example of a heavyweight application where the flyweight is useful is:
 ```
 	public static void main(String[] args) {
@@ -329,3 +329,5 @@ Thus for rendering a randomly generated environment the only new information we 
 		}
 ```
 Where we see that used memory could add up very quickly if we weren't using extrinsic state.
+
+This pattern should be used in highly specific situations as it depends on creating singletons in order to save on storage costs. 
