@@ -331,3 +331,14 @@ Thus for rendering a randomly generated environment the only new information we 
 Where we see that used memory could add up very quickly if we weren't using extrinsic state.
 
 This pattern should be used in highly specific situations as it depends on creating singletons in order to save on storage costs. 
+
+# Proxy
+The implementation is found in:
+
+src/main/java/omc_design_patterns.design_patterns.structural.proxy
+
+## What is it?
+The proxy structural pattern creates an level of indirection between a client and a subject. In implementation, an object is used to store the reference to some other object that may need to be protected from malicious clients or is expensive to fully hydrate. By storing a reference to this object the proxy can protect the subject from malicious clients, prevent expensive operations (e.g. full object hydration via ORM), and provide functions and metadata about the object that is referenced (e.g. reference count, object lock, remote proxy).
+
+## NG
+This is probably the simplest implementation in the structural patterns package. There are 3 classes that are quintessential to this implementation: `Client`, `ProtectionProxy`, and `SensitiveData`. The `Client` has an id and wants to access its credit card information held in `SensitiveData`. However, the client cannot directly see the SensitiveData and instead uses the `ProtectionProxy`. `ProtectionProxy` has a method `public SensitiveData getSensitiveData(Client client)` where it checks the client before returning the reference to `SensitiveData` it stores. This way we provide basic security for `SensitiveData` instances via the security checkpoint that is `ProtectionProxy`.
