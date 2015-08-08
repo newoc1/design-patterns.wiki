@@ -60,7 +60,7 @@ The implementation is found in:
 src/main/java/omc_design_patterns.design_patterns.behavioral.command
 
 ## What is it?
-Decouple an action from a caller and a receiver. An intermediary object holds context and the operations it performs on the receiver instead of putting it all in the caller.
+Decouple an action from a caller and a receiver. An intermediary object holds context and the operations it performs on the receiver instead of putting it all in the caller. Typically used as an OOP version of a callback function. Useful in writing undo/redo functionality.
 
 ##NG
 
