@@ -103,3 +103,76 @@ At a high level we see that the command pattern can be used like this:
 		owner.callCommand(exerciseCommand);
 ```
 In the future, if we so wish, we may write new `PetCommand` sub-classes that perform new actions, but the `PetOwner` does need working knowledge of the innards of the command. For example, we could write a `GroomCommand` that phones a `DogGroomer` who performs a variety of cleaning procedures on the `Dog` and also call a subsystem that fines the invoker (i.e. `PetOwner`) for services rendered.
+
+# Interpreter
+The implementation is found in:
+
+src/main/java/omc_design_patterns.design_patterns.behavioral.interpreter
+
+## What is it?
+The interpreter behavioral pattern creates a unified method for representing and executing the various permutations of method calls. It coerces the set of methods/tools used (i.e. the language) into an abstract syntax tree (i.e a grammar) so that the client may call a single recursive interpret() method on the AST root. This avoids the need to write more methods for specific permutations of the methods used to perform the business logic.
+
+##NG
+A `Robot` has a `RobotMovementActuator` that controls the `Robot`'s movement facilities. The `Robot` class has two methods that do "actual work" called `moveLeft()` and `moveRight()`. The `RobotMovementActuator` looks like this:
+```
+public class RobotMovementActuator {
+	private Robot robot;
+
+	public Robot getRobot() {
+		return robot;
+	}
+
+	public void setRobot(Robot robot) {
+		this.robot = robot;
+	}
+	
+	public void interpretCommand(RobotCommand robotCommand){
+		robotCommand.interpret(robot);
+	}
+	
+}
+```
+This decouples the interpretation of a `RobotCommand` from the `Robot` itself. `RobotCommand` is also simple:
+```
+public abstract class RobotCommand {
+	public abstract void interpret(Robot robot);
+}
+```
+and has nonterminal and terminal variants. The implemented nonterminal variant is the repetition node:
+```
+public class MoveRepeatCommand extends NonterminalRobotCommand {
+	private int timesToRepeatCommand;
+	public MoveRepeatCommand(RobotCommand robotCommand) {
+		super(robotCommand);
+	}
+	public MoveRepeatCommand(RobotCommand robotCommand, int timesToRepeatCommand) {
+		super(robotCommand);
+		this.timesToRepeatCommand = timesToRepeatCommand;
+	}
+
+	@Override
+	public void interpret(Robot robot) {
+		for(int i = 0; i < timesToRepeatCommand; i++){
+			this.getRobotCommand().interpret(robot);
+		}
+		
+	}
+}
+```
+The nonterminal subtypes hold reference to another nonterminal or terminal `RobotCommand` which is used in their respective `interpret(Robot)` method as seen above. An example of the terminal variant is:
+```
+public class MoveRightCommand extends TerminalRobotCommand{
+
+	@Override
+	public void interpret(Robot robot) {
+		robot.moveRight();
+	}
+
+}
+```
+Where the `interpret(Robot)` method calls a method on the passed receiver. This shows the power of the interpreter command in that complexity can arise from simplicity. We could create one "sentence" and give it to multiple robots' actuators so that they would all perform the same operations. For example:
+```
+for(Robot robot: robots){
+    robot.getRobotActuator().interpretCommand(robotRepeatMove);
+}
+```
