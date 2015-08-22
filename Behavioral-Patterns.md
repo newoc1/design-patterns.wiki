@@ -176,3 +176,83 @@ for(Robot robot: robots){
     robot.getRobotActuator().interpretCommand(robotRepeatMove);
 }
 ```
+
+# Iterator
+The implementation is found in:
+
+src/main/java/omc_design_patterns.design_patterns.behavioral.iterator
+
+## What is it?
+The iterator pattern provides specific methods of accessing objects within an aggregate (i.e. lists, sets, stacks, etc.).
+
+## NG
+I implemented a LRU replacement algorithm on top of a List implementation. The aggregate in this scenario would be `LRUImpl` which looks like this:
+```
+public class LRUImpl implements LRU {
+	private List<LRUItem> items;
+	private LRUIterator iterator;
+		
+	public LRUImpl(List<LRUItem> items){
+		this.items = items;
+		iterator = new LRUIteratorImpl(items);
+	}
+	@Override
+	public LRUIterator getIterator() {
+		return iterator;
+	}
+}
+```
+The implementation of the aggregate (i.e. LRU) holds a reference to its iterator and a `List`. The iterator `LRUIteratorImpl` looks like this:
+```
+public class LRUIteratorImpl implements LRUIterator {
+	private Deque<LRUItem> items;
+	private int highestLevel;
+	private LRUItem candidateNextItem;
+	
+	public LRUIteratorImpl(List<LRUItem> items){
+		this.items = new ArrayDeque<>(items);
+		highestLevel = 0;
+	}
+	
+	@Override
+	public LRUIterator next() {
+		highestLevel = 0;
+		candidateNextItem = null;
+		for(int i = 0; i < items.size();i++){
+			LRUItem itemInStack = items.pop();
+			itemInStack.incrementLevel();
+			if(itemInStack.getLevel() >= highestLevel){
+				if(candidateNextItem != null){
+					items.addLast(candidateNextItem);
+				}
+				candidateNextItem = itemInStack;
+			}
+			else{
+				items.addLast(itemInStack);
+			}
+		}
+		items.addLast(candidateNextItem);
+		return this;
+	}
+
+	@Override
+	public LRUItem getItem() {
+		LRUItem item = candidateNextItem;
+		candidateNextItem.decrementLevel();
+		return item;
+	}
+}
+```
+The iterator is responsible for storing state and providing the algorithm of which the clients uses to retrieve the "next" item of the aggregate. In particular it stores the reference to `LRUItem` list on which it operates as well as some variables it needs to realize the algorithm. The `next()` algorithm iterates over the entire list and compares the item's level to the highest value (i.e. least recently used) seen so far. It also integrates a sort of round robin mechanic where every call to `next()` will offset one of the item's levels so that we ensure fairness.
+
+At a high level we can simply use the iterator like so:
+```
+Random random = new Random();
+for(int i = 0; i < 100000; i++){
+        LRUItem nextItem = lru.getIterator().next().getItem();
+        nextItem.use();
+	if(random.nextBoolean()){
+		nextItem.use();
+	}
+}
+```
