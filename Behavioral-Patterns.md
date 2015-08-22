@@ -243,7 +243,7 @@ public class LRUIteratorImpl implements LRUIterator {
 	}
 }
 ```
-The iterator is responsible for storing state and providing the algorithm of which the clients uses to retrieve the "next" item of the aggregate. In particular it stores the reference to `LRUItem` list on which it operates as well as some variables it needs to realize the algorithm. The `next()` algorithm iterates over the entire list and compares the item's level to the highest value (i.e. least recently used) seen so far. It also integrates a sort of round robin mechanic where every call to `next()` will offset one of the item's levels so that we ensure fairness.
+The iterator is responsible for storing state and providing the algorithm that clients use to retrieve the "next" item of the aggregate. In particular, it stores the reference to `LRUItem` list on which it operates as well as some variables it needs to realize the algorithm. The `next()` algorithm iterates over the entire list and compares the item's level to the highest value (i.e. least recently used) seen so far. It also integrates a sort of round robin mechanic where every call to `next()` will offset one of the item's levels so that we ensure fairness.
 
 At a high level we can simply use the iterator like so:
 ```
