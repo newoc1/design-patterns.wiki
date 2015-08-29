@@ -256,3 +256,115 @@ for(int i = 0; i < 100000; i++){
 	}
 }
 ```
+
+# Mediator
+The implementation is found in:
+
+src/main/java/omc_design_patterns.design_patterns.behavioral.mediator
+
+## What is it?
+The mediator behavioral pattern reduces the complexity of an object ecosystem by providing an object that manages object interaction. The tradeoff is complexity in the "mediator" or "director" versus complexity in the "colleague" or "subject" objects. The "colleague" objects are simpler because they don't need to maintain direct references to the objects they interact with.
+
+## NG
+Warning: This implementation looks a lot like a facade since the mediator has unidirectional relationships with its associated colleague objects. However, the mediator does provide some additional functionality that none of the colleague objects provide. Note that the physics and math may be incorrect and incomplete.
+
+An `Archer` uses his trusty `Bow` and `Arrow` to shoot an `Enemy` off in the distance. The `Archer` knows his position (aka `Vector`) and has a method that calculates the `Vector` difference between the `Enemy` and the `Archer`. It maintains a reference to the mediator. An excerpt from the `Archer` class:
+```
+public class Archer {
+	private Mediator mediator;
+	private Vector position;
+	public Archer(Vector position){
+		this.position = position;
+	}
+
+	public Vector aim(Enemy enemy){
+		int x = enemy.getPosition().getX() - position.getX();
+		int y = enemy.getPosition().getY() - position.getY();
+		int z = enemy.getPosition().getZ() - position.getZ();
+		return new Vector(x, y, z);
+	}
+...
+```
+The `Bow` has a number of variables that ultimately describe its physical effect on the item that is shot. It has a reference to the `Mediator` too.
+```
+public class Bow {
+	private Mediator mediator;
+	private boolean drawn;
+	private int drawWeight;
+	private int drawLength;
+	private int snappiness;
+
+	public Bow(int drawWeight, int drawLength, int snappiness){
+		this.drawn = false;
+		this.drawWeight = drawWeight;
+		this.drawLength = drawLength;
+		this.setSnappiness(snappiness);
+	}
+	
+	public int loose(){
+		int drawWeight = 0;
+		if(!drawn){
+			System.out.println("Not drawn.");
+		}
+		else{
+			drawWeight = this.drawWeight;
+		}
+		return drawWeight;
+	}
+	
+	public void nockAndDraw(Arrow arrow){
+		drawn = true;
+		arrow.setNocked(true);
+	}
+...
+```
+The `Arrow` is what ultimately receives results from actions upon `Enemy`, `Archer`, and `Bow` which conceptually drive the arrow towards the target. 
+```
+public class Arrow {
+	private Mediator mediator;
+	private int mass;
+	private int initialVelocity;
+	private boolean loosed;
+	private boolean nocked;
+	private double distance;
+	
+	public Arrow(){
+		this.loosed = false;
+		this.mass = 10;
+		this.nocked = false;
+	}
+
+	public void loose(int force, int changeInTime, Vector normalizedPositionOfTarget){
+		loosed = true;
+		initialVelocity = (force * changeInTime)/mass;
+		this.distance =  Math.sqrt(Math.pow(normalizedPositionOfTarget.getX(),2)+Math.pow(normalizedPositionOfTarget.getY(),2)+Math.pow(normalizedPositionOfTarget.getZ(),2));
+	}
+...
+```
+The `Mediator` acts upon these objects (and `Enemy`) with its `shootArrow(Enemy)` method.
+```
+public class Mediator {
+	private Archer archer;
+	private Bow bow;
+	private Arrow arrow;
+	
+	public Mediator(Archer archer, Bow bow, Arrow arrow){
+		this.archer = archer;
+		this.bow = bow;
+		this.arrow = arrow;
+		archer.setMediator(this);
+		bow.setMediator(this);
+		arrow.setMediator(this);
+	}
+	
+	public void shootArrow(Enemy enemy){
+		Vector aimVector = archer.aim(enemy);
+		bow.nockAndDraw(arrow);
+		arrow.loose(bow.loose(), bow.getDrawLength()/bow.getSnappiness() , aimVector);
+		double timeToHitEnemy = arrow.getDistance()/(double)arrow.getInitialVelocity();
+		System.out.println("Archer shot an arrow from a bow which took: "+timeToHitEnemy+" seconds.");
+	}
+}
+```
+
+There are better examples of a Mediator pattern that involve the `Colleague` communicating with a `Mediator` via an Observer pattern.
