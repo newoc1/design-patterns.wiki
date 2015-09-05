@@ -20,4 +20,6 @@
 
 [Factory](https://github.com/newoc1/design-patterns/wiki/Creational-Patterns#factory)
 
+[Singleton](https://github.com/newoc1/design-patterns/wiki/Creational-Patterns#singleton)
+
 
