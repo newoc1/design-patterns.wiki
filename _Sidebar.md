@@ -16,10 +16,13 @@
 
 [Builder](https://github.com/newoc1/design-patterns/wiki/Creational-Patterns#builder)
 
-[Prototype](https://github.com/newoc1/design-patterns/wiki/Creational-Patterns#prototype)
-
 [Factory](https://github.com/newoc1/design-patterns/wiki/Creational-Patterns#factory)
 
+[Prototype](https://github.com/newoc1/design-patterns/wiki/Creational-Patterns#prototype)
+
 [Singleton](https://github.com/newoc1/design-patterns/wiki/Creational-Patterns#singleton)
+
+### Structural
+
 
 
