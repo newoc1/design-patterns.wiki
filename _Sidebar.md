@@ -28,11 +28,13 @@
 
 [Bridge](https://github.com/newoc1/design-patterns/wiki/Structural-Patterns#bridge)
 
-[Decorator](https://github.com/newoc1/design-patterns/wiki/Structural-Patterns#decorator)
-
 [Composite](https://github.com/newoc1/design-patterns/wiki/Structural-Patterns#composite)
 
+[Decorator](https://github.com/newoc1/design-patterns/wiki/Structural-Patterns#decorator)
+
 [Facade](https://github.com/newoc1/design-patterns/wiki/Structural-Patterns#facade)
+
+[Flyweight](https://github.com/newoc1/design-patterns/wiki/Structural-Patterns#flyweight)
 
 [Proxy](https://github.com/newoc1/design-patterns/wiki/Structural-Patterns#proxy)
 
