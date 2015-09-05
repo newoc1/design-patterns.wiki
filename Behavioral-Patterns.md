@@ -368,3 +368,55 @@ public class Mediator {
 ```
 
 There are better examples of a Mediator pattern that involve the `Colleague` communicating with a `Mediator` via an Observer pattern.
+
+# Memento
+The implementation is found in:
+
+src/main/java/omc_design_patterns.design_patterns.behavioral.memento
+
+## What is it?
+The memento behavioral pattern is a way of storing state while not breaking encapsulation. State is stored in a Memento object and then that reference is held by another object call the Caretaker. The Memento object implements two interfaces: one that closes off state access to the Caretaker and a second that provides open access to the Originator object (i.e. the one that uses the private state).
+
+## NG
+Here we have a `TimeTraveler` that must search for 12 ancient relics in order to prevent the world from getting hit by an astronomical object. Luckily, even if the `TimeTraveler`'s time runs out, he can go back in time a few years with the relics he managed to find. However, the `TimeTraveler` grows fatigued and old if the cycle continues too long and will die.
+
+As for the Memento pattern, we save state using a `SpacetimeItemManager` which has a reference to a previous `SpacetimeItemManager` and an `InventoryMemento` which stores an `Inventory` inaccessible by any objects except the `TimeTraveler`.
+```
+public class SpacetimeItemManager {
+	private SpacetimeItemManager prevSpacetimeItemManager;
+	private InventoryMemento inventoryMemento;
+...
+```
+The `InventoryMemento` only exposes the `Inventory` of the `TimeTraveler` to the `TimeTraveler` instance:
+```
+public class InventoryMemento {
+	private Inventory inventory;
+
+	public InventoryMemento(Inventory inventory){
+		this.inventory = inventory;
+	}
+	public void setInventory(Inventory inventory) {
+		this.inventory = inventory;
+	}
+	
+	public void provideInventory(TimeTraveler timeTraveler){
+		timeTraveler.setInventory(inventory);
+	}
+...
+```
+The `TimeTraveler` gives the `SpacetimeItemManager` new `InventoryMemento`s via `TimeTraveler.saveInventory()`:
+```
+public class TimeTraveler {
+	private SpacetimeItemManager spacetimeItemManager;
+	private Inventory inventory;
+	private Random random;
+...
+	public void saveInventory(){
+		SpacetimeItemManager nextSpacetimeItemManager = new SpacetimeItemManager();
+		nextSpacetimeItemManager.setInventoryMemento(new InventoryMemento(inventory));
+		nextSpacetimeItemManager.setPrevSpacetimeItemManager(spacetimeItemManager);
+		setSpacetimeItemManager(nextSpacetimeItemManager);
+	}
+...
+```
+If you look at the code, notice that `TimeTraveler` does not expose a public accessor method for its `Inventory` variable. This way we don't break encapsulation by exposing`Inventory` references to other storage objects that could be misused.
