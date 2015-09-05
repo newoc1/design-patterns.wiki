@@ -15,7 +15,7 @@ In this implementation, miners have a dependency on a GemCreator type which is a
 
 
 
-# Builder Pattern
+# Builder
 
 The implementation is found in:
 
