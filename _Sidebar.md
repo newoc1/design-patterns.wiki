@@ -1,1 +1,1 @@
-[ChainOfResponsibility](https://github.com/newoc1/design-patterns/BehavioralPatterns#chain-of-responsibility)
+[chain-of-responsibility](https://github.com/newoc1/design-patterns/wiki/Behavioral-Patterns#chain-of-responsibility)
