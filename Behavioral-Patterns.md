@@ -420,3 +420,71 @@ public class TimeTraveler {
 ...
 ```
 If you look at the code, notice that `TimeTraveler` does not expose a public accessor method for its `Inventory` variable. This way we don't break encapsulation by exposing`Inventory` references to other storage objects that could be misused.
+
+# Observer
+The implementation is found in:
+
+src/main/java/omc_design_patterns.design_patterns.behavioral.observer
+
+## What is it?
+The observer behavioral pattern creates a one-to-many relationship between two objects. The "one" side is called the Subject. The Subject has a reference to many Observers and is the side that stores state that the Observers are interested in. Often the Subject will have methods for managing its Observers and notifying them of state changes. The "many" side is called the Observer. It may have a reference to the Subject it is observing and may also be responsible for initiating state changes in the Subject.
+
+## NG
+
+Two brains observe a TouchSense object that is traveling along an organic map with designated danger zones. The `TouchSense` object is the Subject while the `Brain` objects are Observers. If the `TouchSense` encounters a `DangerZone` then it will notify the `Brain` objects of this. 
+```
+public class TouchSense implements Subject{
+	private List<Observer> observers;
+	private int dangerLevel;
+	private int x, y;
+	private Random random;
+...
+	@Override
+	public void notifyObservers() {
+		for(Observer observer: observers){
+			System.out.println("updating observer.");
+			observer.update();
+		}
+	}
+	
+	public void explore(OrganicMap organicMap){
+		move(random.nextInt(10), random.nextInt(10));
+		int key = organicMap.getKey(x, y);
+		DangerZone dangerZone = organicMap.getDangerZones().get(key);
+		if(dangerZone != null){
+			System.out.println("Hit dangerzone.");
+			dangerLevel = dangerZone.getDangerLevel();
+			notifyObservers();
+		}
+	}
+```
+Each Observer responds in turn by testing if the dangerLevel on the `TouchSense` object exceeds the maximum danger level needed to produce a response. The response for the `Brain` objects is, for now, always to move the subject in a negative x and y direction. It is conceivable that different types of Observers would product different responses.
+```
+public class Brain implements Observer
+{
+	private int dangerLevel;
+	private int maxDangerLevelBeforeMoving;
+	private Subject subject;
+	
+	public Brain(int maxDangerLevelBeforeMoving){
+		this.maxDangerLevelBeforeMoving = maxDangerLevelBeforeMoving;
+	}
+	
+	@Override
+	public void update() {
+		this.dangerLevel = subject.getDangerLevel();
+		if(dangerLevel >= maxDangerLevelBeforeMoving){
+			System.out.println("Danger danger! Moving subject away.");
+			subject.move(-10, -10);
+		}
+	}
+```
+Of course, the two brains don't know about each other so the subject is moved away 2 times since the Subject is iterating over its Observers when it notifies them.
+```
+	public void notifyObservers() {
+		for(Observer observer: observers){
+			System.out.println("updating observer.");
+			observer.update();
+		}
+	}
+```
