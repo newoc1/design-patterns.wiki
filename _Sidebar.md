@@ -11,6 +11,8 @@
 
 [Memento](https://github.com/newoc1/design-patterns/wiki/Behavioral-Patterns#memento)
 
+[Observer](https://github.com/newoc1/design-patterns/wiki/Behavioral-Patterns#observer)
+
 ### Creational
 [Abstract Factory](https://github.com/newoc1/design-patterns/wiki/Creational-Patterns#abstract-factory)
 
