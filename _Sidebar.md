@@ -13,6 +13,8 @@
 
 [Observer](https://github.com/newoc1/design-patterns/wiki/Behavioral-Patterns#observer)
 
+[State](https://github.com/newoc1/design-patterns/wiki/Behavioral-Patterns#state)
+
 ### Creational
 [Abstract Factory](https://github.com/newoc1/design-patterns/wiki/Creational-Patterns#abstract-factory)
 
