@@ -488,3 +488,51 @@ Of course, the two brains don't know about each other so the subject is moved aw
 		}
 	}
 ```
+
+# State
+The implementation is found in:
+
+src/main/java/omc_design_patterns.design_patterns.behavioral.state
+
+## What is it?
+The state behavioral pattern is an alternative to monolithic conditional logic as a solution to having different actions execute while the object is in a certain state. The object that maintains state replaces some set of variables with one object that stores whatever data and methods/functions it needs. When a client calls methods on the object, then the object redirects the call of that method to a method defined in its state variable's interface. The object also provides a means to change the state of the object, but state changes may be controlled in whatever way deemed necessary.
+
+## NG
+Pretty dumb implementation.
+
+```
+public class ColorfulBlobImpl implements ColorfulBlob {
+	private ColorfulBlobState colorfulBlobState;
+
+	public ColorfulBlobImpl(ColorfulBlobState colorfulBlobState){
+		this.colorfulBlobState = colorfulBlobState;
+	}
+	public ColorfulBlobState getColorfulBlobState() {
+		return colorfulBlobState;
+	}
+	
+	public void poke(){
+		colorfulBlobState.poke(this);
+	}
+	
+	@Override
+	public void changeState(ColorfulBlobState colorfulBlobState) {
+		this.colorfulBlobState = colorfulBlobState;
+	}
+}
+```
+The `ColorfulBlob` object has a `poke()` method it exposes that simply calls a similar method of its current colorfulBlobState.
+
+`ColorfulBlobState` is an interface which defines one method `poke(ColorfulBlob)` which defines what happens when a client pokes the `ColorfulBlob`. An example is of `Green` which does:
+```
+public class Green implements ColorfulBlobState {
+
+	@Override
+	public void poke(ColorfulBlob colorfulBlob) {
+		System.out.println("The blob vomits slime everywhere.");
+		colorfulBlob.changeState(new Yellow());
+	}
+
+}
+```
+In this scenario the state objects themselves control the state change as a result of an action on the blob. The State pattern does not mandate state changes in this way. Sorry future self, this is a pretty bland implementation but should get the point across.
