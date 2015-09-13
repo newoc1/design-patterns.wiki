@@ -536,3 +536,110 @@ public class Green implements ColorfulBlobState {
 }
 ```
 In this scenario the state objects themselves control the state change as a result of an action on the blob. The State pattern does not mandate state changes in this way. Sorry future self, this is a pretty bland implementation but should get the point across.
+
+# Strategy
+The implementation is found in:
+
+src/main/java/omc_design_patterns.design_patterns.behavioral.strategy
+
+## What is it?
+The strategy behavioral pattern takes a family of algorithms/processes and places each algorithm in its own object. Other objects can then reference one of these objects and use it to perform some action without explicit awareness of the implementation. The strategy pattern eliminates the need for subtype polymorphism by allowing one type to behave differently depending on the Strategy object it is configured with.
+
+## NG
+A `SuperSoldier` must be deployed with a `WeaponStrategy`. Two classes `MachineGun` and `LaserGun` implement `WeaponStrategy`. This `WeaponStrategy` is then given to the `SuperSoldier` as part of its configuration.
+Here is `MachineGun`:
+```
+public class MachineGun implements WeaponStrategy {
+	private int bulletsLeft;
+	private int numMags;
+
+	public MachineGun(int numMags) {
+		this.numMags = numMags;
+	}
+
+	@Override
+	public void fire(int timesToFire) {
+		
+		if (numMags > 0) {
+			if (bulletsLeft == 0 ) {
+				reload();
+			}
+			for (int i = 0; i < timesToFire && bulletsLeft > 0; i++) {
+				System.out.println("Bullet shot.");
+				bulletsLeft--;
+			}
+		} else {
+			System.out.println("Out of mags.");
+		}
+	}
+
+	@Override
+	public void reload() {
+		if(bulletsLeft == 0){
+		System.out.println("Weapons system reloaded.");
+		bulletsLeft = 30;
+		numMags--;
+		System.out.println("Mags left: "+numMags);
+		}
+		else{
+			System.out.println("Your machine gun appears to be alright and loaded with:     "+bulletsLeft);
+		}
+	}
+
+}
+```
+and here is `LaserGun`:
+```
+public class LaserGun implements WeaponStrategy {
+	private int heatCapacity;
+	private boolean notOverHeated;
+	
+	public LaserGun(int heatCapacity){
+		this.heatCapacity = heatCapacity;
+		this.notOverHeated = true;
+	}
+	@Override
+	public void reload() {
+		System.out.println("Laser gun does not need to reload.");
+		if(notOverHeated == false){
+			System.out.println("However your laser gun has overheated. Cooling weapon.");
+			notOverHeated = true;
+		}
+	}
+
+	@Override
+	public void fire(int timesToFire) {
+		int heat = 0;
+		for (int i = 0; i < timesToFire && notOverHeated; i++){
+			System.out.println("Laser gun fired.");
+			heat++;
+			if(heat >= heatCapacity){
+				notOverHeated = false;
+				System.out.println("Laser gun overheated.");
+			}
+		}
+	}
+}
+```
+Both implement the same interface but have different implementations. The `SuperSoldier` doesn't know the difference:
+```
+public class SuperSoldier implements Weaponized{
+	private WeaponStrategy weapon;
+	private Random random;
+	public SuperSoldier(WeaponStrategy weapon, Random random){
+		this.weapon = weapon;
+		this.random = random;
+	}
+	
+	@Override
+	public void shoot() {
+		weapon.fire(random.nextInt(30));
+	}
+
+	@Override
+	public void checkWeapon() {
+		weapon.reload();
+		
+	}
+```
+The Strategy pattern makes a good case for composition over inheritance. The code is much less confusing and more extendable than if I had made a `LaserGunSoldier` AND a `MachineGunSoldier`. Currently, if I wished to add a new weapon I would simply write a new object the implements the `WeaponStrategy` interface and I'd be set. The Strategy pattern overall seems like a pretty natural facet of OOP style.
