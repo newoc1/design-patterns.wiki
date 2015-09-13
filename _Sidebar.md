@@ -15,6 +15,8 @@
 
 [State](https://github.com/newoc1/design-patterns/wiki/Behavioral-Patterns#state)
 
+[Strategy](https://github.com/newoc1/design-patterns/wiki/Behavioral-Patterns#strategy)
+
 ### Creational
 [Abstract Factory](https://github.com/newoc1/design-patterns/wiki/Creational-Patterns#abstract-factory)
 
