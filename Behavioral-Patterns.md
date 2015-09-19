@@ -691,7 +691,7 @@ The implementation is found in:
 src/main/java/omc_design_patterns.design_patterns.behavioral.visitor
 
 ## What is it?
-The visitor pattern allows for easy extension of FUNCTIONALITY in a given class that implements a method that accepts a `Visitor` object which is allowed to use the state of the given class to perform whatever operations it needs. A `Visitor` can potentially break encapsulation.
+The visitor pattern allows for easy extension of functionality in a given object with a method that accepts a `Visitor` object. The `Visitor` object uses the state of the given object to perform whatever operations it implements, thereby extending the functionality of the given object. A `Visitor` can potentially break encapsulation.
 
 ## NG
 An `Orc` and a `Human` meet and initiate combat. Each implements the interface `Humanoid` in a pretty much identical fashion:
