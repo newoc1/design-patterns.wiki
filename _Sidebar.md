@@ -17,6 +17,8 @@
 
 [Strategy](https://github.com/newoc1/design-patterns/wiki/Behavioral-Patterns#strategy)
 
+[Template](https://github.com/newoc1/design-patterns/wiki/Behavioral-Patterns#template)
+
 ### Creational
 [Abstract Factory](https://github.com/newoc1/design-patterns/wiki/Creational-Patterns#abstract-factory)
 
