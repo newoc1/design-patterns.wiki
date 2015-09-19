@@ -643,3 +643,44 @@ public class SuperSoldier implements Weaponized{
 	}
 ```
 The Strategy pattern makes a good case for composition over inheritance. The code is much less confusing and more extendable than if I had made a `LaserGunSoldier` AND a `MachineGunSoldier`. Currently, if I wished to add a new weapon I would simply write a new object the implements the `WeaponStrategy` interface and I'd be set. The Strategy pattern overall seems like a pretty natural facet of OOP style.
+
+# Template
+The implementation is found in:
+
+src/main/java/omc_design_patterns.design_patterns.behavioral.template
+
+## What is it?
+The template pattern defines a concrete method in an abstraction that defines some algorithm. The algorithm contains method calls that are overridden by subclasses so that subclasses can vary the implementation of the algorithm.
+
+## NG
+Here we have a `PizzaArtisan`:
+```
+public abstract class PizzaArtisan {
+
+	public void makeThePizza(){
+		acquireIngredients();
+		makeDough();
+		topBase();
+		bakePizza();
+	}
+```
+The method `makeThePizza()` defines the steps of the algorithm for creating a pizza. The entirety of the implementation of the algorithm is left to subclasses. For example:
+```
+public class CafeteriaWorker extends PizzaArtisan {
+
+	@Override
+	public void acquireIngredients() {
+		System.out
+				.println("The cafeteria worker begrudgingly walks over to the freezer and extracts a sizeable packet name: \"Pizza Kit\"");
+
+	}
+
+	@Override
+	public void makeDough() {
+		System.out
+				.println("The cafeteria worker pulls out the rock-hard dough base and places it on a plate.");
+
+	}
+...
+```
+`CafeteriaWorker` is a subclass the implements the methods required by the algorithm. While this implementation is extremely dumb (i.e. just a bunch of sysouts), it is easy to see that each one of these methods can vary from subclass to subclass and ultimately result in different Pizzas.
