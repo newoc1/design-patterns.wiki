@@ -684,3 +684,51 @@ public class CafeteriaWorker extends PizzaArtisan {
 ...
 ```
 `CafeteriaWorker` is a subclass the implements the methods required by the algorithm. While this implementation is extremely dumb (i.e. just a bunch of sysouts), it is easy to see that each one of these methods can vary from subclass to subclass and ultimately result in different Pizzas.
+
+# Visitor
+The implementation is found in:
+
+src/main/java/omc_design_patterns.design_patterns.behavioral.visitor
+
+## What is it?
+The visitor pattern allows for easy extension of FUNCTIONALITY in a given class that implements a method that accepts a `Visitor` object which is allowed to use the state of the given class to perform whatever operations it needs. A `Visitor` can potentially break encapsulation.
+
+## NG
+An `Orc` and a `Human` meet and initiate combat. Each implements the interface `Humanoid` in a pretty much identical fashion:
+```
+public interface Humanoid {
+
+	void target(Humanoid humanoid);
+	void attack();
+	void takeDamage(int attackPower);
+	void alterAttackPower(int numberToLowerBy);
+	void usePower(PowerGiver powerGiver);
+	void getStatus();
+```
+The `PowerGiver` interface serves as the Visitor in the example. The humanoid can call `usePower(PowerGiver)` to grant them a specific stats boost or cast a spell. The visitor pattern requires that each visitor must implement a method that handles each type of element in question. In this case subclasses of `Humanoid`.
+```
+public interface PowerGiver {
+
+	void usePower(Orc orc);
+	
+	void usePower(Human human);
+```
+Let's look at a subclass of `PowerGiver`, `HealingWave`.
+```
+public class HealingWave implements PowerGiver {
+
+	@Override
+	public void usePower(Orc orc) {
+		System.out
+				.println("Orcs are bound by their blood oath to not using healing magicks.");
+	}
+
+	@Override
+	public void usePower(Human human) {
+		System.out.println("The blood of the human mends broken bones and closes wounds.");
+		human.setHealth(human.getHealth()+15);
+	}
+```
+Fairly naive, but gets the point across. Using `HealingWave` we can determine that orcs do not support this functionality with essentially a noop and the humans do indeed heal themselves. We can easily add in other spells/blessings to the `PowerGiver` hierarchy to give humans and orcs powers without ever modifying their source code. As GOF corroborates, this is very useful if `Humanoid` subclasses rarely change or are only ever extended. The visitor pattern saves us on implementing all of these different interfaces in every single `Humanoid` subclass, ultimately resulting in code that isn't directly relevant to the main purpose of the object. 
+
+If we introduce new `Humanoid` subclasses, then each visitor (i.e. `PowerGiver`) we already have should implement methods that take those new subclasses as a parameter. This could be potentially exhausting if `Humanoid` subclasses are added often. Moreover, maintaining the visitor pattern could be exhausting if the internal structure of `Humanoid`s changes often (i.e we take the int health out in favor of a Health object).
